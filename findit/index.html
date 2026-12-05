@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Lost & Found Board</title>
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🔍</span>
+        <span class="logo-text">FindIt</span>
+      </div>
+      <button class="btn btn-primary" id="openPostBtn">+ Post an Item</button>
+    </div>
+  </header>
+
+  <!-- MAIN BOARD -->
+  <main class="main">
+
+    <!-- FILTERS -->
+    <section class="filters">
+      <div class="filter-group">
+        <button class="filter-btn active" data-type="all">All</button>
+        <button class="filter-btn" data-type="lost">Lost</button>
+        <button class="filter-btn" data-type="found">Found</button>
+      </div>
+      <div class="filter-group">
+        <select id="categoryFilter" class="filter-select">
+          <option value="all">All Categories</option>
+          <option value="Bottle">Bottle</option>
+          <option value="ID Card">ID Card</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Keys">Keys</option>
+          <option value="Stationery">Stationery</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Bag">Bag</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="filter-group search-group">
+        <input type="text" id="searchInput" class="filter-input" placeholder="Search items…" />
+      </div>
+    </section>
+
+    <!-- CARDS GRID -->
+    <section class="board" id="board">
+      <!-- Cards injected by JS -->
+    </section>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state hidden" id="emptyState">
+      <span class="empty-icon">📭</span>
+      <p>No items match your filters.</p>
+    </div>
+
+  </main>
+
+  <!-- ===================== POST MODAL ===================== -->
+  <div class="modal-overlay hidden" id="postModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Post an Item</h2>
+        <button class="modal-close" id="closePostBtn">&times;</button>
+      </div>
+      <form id="postForm" novalidate>
+
+        <!-- Type -->
+        <div class="form-group">
+          <label>Type <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="type" value="lost" required /> Lost
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="type" value="found" /> Found
+            </label>
+          </div>
+          <span class="field-error" id="err-type"></span>
+        </div>
+
+        <!-- Item Name -->
+        <div class="form-group">
+          <label for="itemName">Item Name <span class="req">*</span></label>
+          <input type="text" id="itemName" placeholder="e.g. Blue water bottle" maxlength="100" />
+          <span class="field-error" id="err-name"></span>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label for="itemCategory">Category <span class="req">*</span></label>
+          <select id="itemCategory">
+            <option value="">Select category</option>
+            <option value="Bottle">Bottle</option>
+            <option value="ID Card">ID Card</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Keys">Keys</option>
+            <option value="Stationery">Stationery</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Bag">Bag</option>
+            <option value="Other">Other</option>
+          </select>
+          <span class="field-error" id="err-category"></span>
+        </div>
+
+        <!-- Where -->
+        <div class="form-group">
+          <label for="itemWhere">Where <span class="req">*</span></label>
+          <input type="text" id="itemWhere" placeholder="e.g. Near the library entrance" maxlength="150" />
+          <span class="field-error" id="err-where"></span>
+        </div>
+
+        <!-- When -->
+        <div class="form-group">
+          <label for="itemWhen">When <span class="req">*</span></label>
+          <input type="date" id="itemWhen" />
+          <span class="field-error" id="err-when"></span>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="itemDesc">Description <span class="char-count" id="charCount">0 / 200</span></label>
+          <textarea id="itemDesc" rows="3" placeholder="Any identifying details…" maxlength="200"></textarea>
+        </div>
+
+        <!-- Poster Nickname -->
+        <div class="form-group">
+          <label for="posterName">Your Nickname <span class="req">*</span></label>
+          <input type="text" id="posterName" placeholder="e.g. Riya" maxlength="50" />
+          <span class="field-error" id="err-poster"></span>
+        </div>
+
+        <!-- Verification Question (optional) -->
+        <div class="form-group">
+          <label for="verifyQ">Verification Question <span class="optional">(optional)</span></label>
+          <input type="text" id="verifyQ" placeholder="e.g. What colour is the cap?" maxlength="150" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Post Item</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MANAGE LINK MODAL ===================== -->
+  <div class="modal-overlay hidden" id="manageLinkModal">
+    <div class="modal modal-narrow">
+      <div class="modal-header">
+        <h2>Your Manage Link</h2>
+      </div>
+      <div class="manage-link-box">
+        <p class="manage-warning">⚠️ Save this link now. It will not be shown again.</p>
+        <div class="link-row">
+          <input type="text" id="manageLinkDisplay" readonly />
+          <button class="btn btn-secondary" id="copyLinkBtn">Copy</button>
+        </div>
+        <p class="manage-hint">Use this link to read messages and mark the item as returned.</p>
+      </div>
+      <button class="btn btn-primary btn-full" id="closeMangeLinkBtn">I've saved it</button>
+    </div>
+  </div>
+
+  <!-- ===================== CONNECT MODAL ===================== -->
+  <div class="modal-overlay hidden" id="connectModal">
+    <div class="modal modal-narrow">
+      <div class="modal-header">
+        <h2 id="connectTitle">Send a Message</h2>
+        <button class="modal-close" id="closeConnectBtn">&times;</button>
+      </div>
+      <form id="connectForm" novalidate>
+        <div class="form-group">
+          <label for="senderName">Your Name <span class="req">*</span></label>
+          <input type="text" id="senderName" placeholder="e.g. Arjun" maxlength="50" />
+          <span class="field-error" id="err-sender"></span>
+        </div>
+        <div class="form-group">
+          <label for="senderMsg">Message <span class="req">*</span></label>
+          <textarea id="senderMsg" rows="3" placeholder="Describe how you can verify this is yours…" maxlength="500"></textarea>
+          <span class="field-error" id="err-msg"></span>
+        </div>
+        <div class="form-group">
+          <label for="senderContact">Your Contact <span class="optional">(optional, only poster sees this)</span></label>
+          <input type="text" id="senderContact" placeholder="Phone or email — not shown publicly" maxlength="100" />
+        </div>
+        <!-- Verification answer shown if item has a question -->
+        <div class="form-group hidden" id="verifyAnswerGroup">
+          <label for="verifyAnswer" id="verifyQLabel">Verification Question</label>
+          <input type="text" id="verifyAnswer" placeholder="Your answer" />
+          <span class="field-error" id="err-verify"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Send Message</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MANAGE PAGE MODAL ===================== -->
+  <div class="modal-overlay hidden" id="manageModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>Manage Your Item</h2>
+        <button class="modal-close" id="closeManageBtn">&times;</button>
+      </div>
+      <div id="manageContent">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RETURNED TAB ===================== -->
+  <div class="returned-toggle">
+    <button class="btn btn-ghost" id="returnedTabBtn">🎉 View Returned Items</button>
+  </div>
+
+  <!-- ===================== RETURNED MODAL ===================== -->
+  <div class="modal-overlay hidden" id="returnedModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>Returned Items</h2>
+        <button class="modal-close" id="closeReturnedBtn">&times;</button>
+      </div>
+      <section class="board" id="returnedBoard">
+        <!-- Injected by JS -->
+      </section>
+      <div class="empty-state hidden" id="returnedEmpty">
+        <span class="empty-icon">📭</span>
+        <p>No items have been returned yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/data.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
